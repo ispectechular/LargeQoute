@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mindset Mantras • Mr. Ritter</title>
+
+  <!-- Lexend -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --slate-blue: #4A7A92;
+      --soft-purple:#756A85;
+      --card-bg: rgba(255,255,255,0.7);
+      --shadow: 0 10px 20px rgba(0,0,0,0.1);
+      --display-ms: 10000;
+      --fade-ms: 1000;
+      --card-radius: 20px;
+    }
+
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: "Lexend", sans-serif;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quote-card{
+      width: 90vw;
+      height: 70vh;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+
+    .brand{
+      color: var(--slate-blue);
+      font-weight: 700;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      letter-spacing: 0.02em;
+      text-align: center;
+      user-select: none;
+    }
+
+    .stage{
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .quote{
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+      color: var(--soft-purple);
+      font-weight: 700;
+      line-height: 1.25;
+      opacity: 0;
+      transition: opacity var(--fade-ms) ease-in-out;
+      font-size: clamp(2rem, 8vw, 6rem); /* MUCH larger quotes */
+    }
+
+    .quote.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="quote-card" id="card">
+    <div class="stage" id="stage">
+      <div class="quote" id="qA"></div>
+      <div class="quote" id="qB"></div>
+    </div>
+    <div class="brand">Mindset Mantras • Mr. Ritter</div>
+  </div>
+
+  <script>
+    const QUOTES = [
+      "You can do challenging things.",
+      "You matter.",
+      "You are significant.",
+      "My classroom is better with you in it.",
+      "Choose what you want most over what you want now.",
+      "Choose what is best over what is easiest.",
+      "Keep what's important, important."
+    ];
+
+    const DISPLAY_MS = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--display-ms"));
+    const FADE_MS = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--fade-ms"));
+
+    const stage = document.getElementById("stage");
+    const layerA = document.getElementById("qA");
+    const layerB = document.getElementById("qB");
+
+    let cur = 0;
+    let showingA = true;
+    let timer = null;
+
+    function setQuote(el, text){
+      el.textContent = text;
+    }
+
+    function crossfade(nextText){
+      const incoming = showingA ? layerB : layerA;
+      const outgoing = showingA ? layerA : layerB;
+      incoming.textContent = nextText;
+      outgoing.classList.remove("show");
+      incoming.classList.add("show");
+      showingA = !showingA;
+    }
+
+    function cycle(){
+      const nextIdx = (cur + 1) % QUOTES.length;
+      crossfade(QUOTES[nextIdx]);
+      cur = nextIdx;
+    }
+
+    function start(){
+      setQuote(layerA, QUOTES[cur]);
+      layerA.classList.add("show");
+      setQuote(layerB, QUOTES[(cur + 1) % QUOTES.length]);
+      layerB.classList.remove("show");
+      clearInterval(timer);
+      timer = setInterval(cycle, DISPLAY_MS);
+    }
+
+    start();
+  </script>
+</body>
+</html>
